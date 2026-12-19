@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100">
+  <defs>
+    <linearGradient id="nuvora-ribbon-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2ec4b6" />
+      <stop offset="35%" stop-color="#00b4d8" />
+      <stop offset="70%" stop-color="#4361ee" />
+      <stop offset="100%" stop-color="#7209b7" />
+    </linearGradient>
+  </defs>
+  <rect width="120" height="100" rx="22" fill="#0b0d12" />
+  <g transform="translate(14,12) scale(0.767)">
+    <path
+      d="M25,75 C25,75 10,60 15,35 C20,10 45,12 55,35 L75,70 C80,80 95,85 102,65 C108,45 100,25 100,25"
+      stroke="url(#nuvora-ribbon-grad)"
+      stroke-width="18"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      opacity="0.85"
+    />
+    <path
+      d="M22,70 C15,50 25,24 42,24 C55,24 64,36 70,48 L85,76 C92,88 105,82 104,64 L102,26"
+      stroke="url(#nuvora-ribbon-grad)"
+      stroke-width="19"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </g>
+</svg>
