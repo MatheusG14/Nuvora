@@ -45,7 +45,7 @@ export function LoginPage() {
           type="button"
           className="btn-google"
           onClick={() => void signInWithGoogle()}
-          disabled={!isConfigured || status === 'loading'}
+          disabled={!isConfigured}
         >
           <GoogleLogo />
           Continuar com Google
