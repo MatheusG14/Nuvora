@@ -40,6 +40,17 @@ button {
   color: inherit;
 }
 
+/* Toque único e preciso: desativa delay de double-tap/zoom em elementos interativos */
+a,
+button,
+[role='button'],
+input,
+select,
+textarea,
+label {
+  touch-action: manipulation;
+}
+
 input,
 select,
 textarea {

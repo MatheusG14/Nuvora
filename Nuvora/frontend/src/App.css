@@ -109,6 +109,9 @@ p {
 /* Botão só-ícone do header / drawer */
 .btn-icon {
   position: relative;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
   width: 44px;
   height: 44px;
   display: inline-flex;
@@ -243,6 +246,10 @@ p {
 .bottom-tab-bar a,
 .bottom-tab-bar button {
   flex: 1;
+  /* Evita seleção de texto acidental em toques longos nos ícones */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -273,13 +280,54 @@ p {
 }
 
 .bottom-tab-bar a.active,
-.bottom-tab-bar button.active {
+.bottom-tab-bar a.menu-open {
   color: var(--color-accent);
 }
 
 .bottom-tab-bar a.active svg,
-.bottom-tab-bar button.active svg {
+.bottom-tab-bar a.menu-open svg {
   stroke-width: 2.5;
+}
+
+/* Ícone flutuante que aparece quando a barra se recolhe na rolagem */
+.nav-fab {
+  position: fixed;
+  top: calc(var(--header-height) + var(--safe-top) + var(--spacing-sm));
+  left: max(var(--spacing-md), env(safe-area-inset-left));
+  z-index: var(--z-bottom-tabs);
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  display: grid;
+  place-items: center;
+  color: var(--color-text-primary);
+  background: var(--color-surface-overlay);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  animation: fab-in var(--duration-slow) var(--ease-emphasized);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.nav-fab:hover {
+  color: var(--color-accent);
+}
+
+.nav-fab:active {
+  transform: scale(0.94);
+}
+
+@keyframes fab-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* ---------- Conteúdo / footer ---------- */
@@ -2062,6 +2110,12 @@ p {
   flex-direction: column;
   gap: var(--spacing-sm);
   width: min(400px, calc(100% - var(--spacing-lg)));
+  /* A área vazia do container não intercepta toques no conteúdo/nav abaixo */
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
 }
 
 @media (min-width: 1024px) {
@@ -2711,6 +2765,9 @@ p {
 .nav-submenu-item {
   display: flex;
   align-items: center;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
   gap: var(--spacing-md);
   width: 100%;
   min-height: 48px;
@@ -2725,21 +2782,32 @@ p {
   cursor: pointer;
   text-align: left;
   transition:
-    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard),
     transform var(--duration-fast) var(--ease-standard);
   animation: submenu-item-in var(--duration-base) var(--ease-emphasized) both;
 }
 
-.nav-submenu-item:hover {
-  background: var(--color-surface-elevated);
+/* Efeito azul: hover, foco por teclado, item ativo e toque (:active cobre mobile) */
+.nav-submenu-item:hover,
+.nav-submenu-item:focus-visible,
+.nav-submenu-item.active,
+.nav-submenu-item:active {
+  color: #3b82f6;
+  background: rgba(59, 130, 246, 0.15);
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.2);
 }
 
 .nav-submenu-item:active {
   transform: scale(0.98);
 }
 
-.nav-submenu-item.active {
-  color: var(--color-accent);
+.nav-submenu-item.active .nav-submenu-icon,
+.nav-submenu-item:hover .nav-submenu-icon,
+.nav-submenu-item:focus-visible .nav-submenu-icon,
+.nav-submenu-item:active .nav-submenu-icon {
+  color: #3b82f6;
 }
 
 .nav-submenu-icon {
@@ -2750,10 +2818,6 @@ p {
   height: 28px;
   flex-shrink: 0;
   color: var(--color-text-muted);
-}
-
-.nav-submenu-item.active .nav-submenu-icon {
-  color: var(--color-accent);
 }
 
 .nav-submenu-label {

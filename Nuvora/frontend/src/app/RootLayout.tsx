@@ -41,6 +41,7 @@ export function RootLayout() {
   const [scrollNavHidden, setScrollNavHidden] = useState(false);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [menu, setMenu] = useState<{ key: string; stack: MenuLevel[] } | null>(null);
+  const [fabOpen, setFabOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const [indicator, setIndicator] = useState<{ x: number; w: number } | null>(null);
@@ -51,8 +52,9 @@ export function RootLayout() {
   const isCheckout = location.pathname.startsWith('/checkout');
   const isAuthenticated = status === 'authenticated';
 
-  /* Enquanto um submenu estiver aberto, a barra não se esconde na rolagem. */
-  const navHidden = (scrollNavHidden || keyboardOpen) && !menu;
+  /* A barra não se esconde na rolagem enquanto um submenu estiver aberto
+     nem enquanto o usuário a reabriu pelo ícone flutuante (FAB). */
+  const navHidden = keyboardOpen || (scrollNavHidden && !fabOpen && !menu);
 
   // Scroll to top on route change
   useEffect(() => {
@@ -87,7 +89,7 @@ export function RootLayout() {
     const measure = () => {
       const nav = navRef.current;
       if (!nav) return;
-      const active = nav.querySelector<HTMLElement>('a.active, button.active');
+      const active = nav.querySelector<HTMLElement>('a.active');
       if (active) {
         setIndicator({ x: active.offsetLeft, w: active.offsetWidth });
       }
@@ -97,9 +99,10 @@ export function RootLayout() {
     return () => window.removeEventListener('resize', measure);
   }, [location.pathname, location.search, status, menu]);
 
-  /* Fecha o submenu ao trocar de rota */
+  /* Fecha o submenu e o modo FAB ao trocar de rota */
   useEffect(() => {
     setMenu(null);
+    setFabOpen(false);
   }, [location.pathname, location.search]);
 
   /* Fecha com Esc e mantém o foco dentro do painel */
@@ -204,6 +207,18 @@ export function RootLayout() {
   const currentLevel = menu ? menu.stack[menu.stack.length - 1] : null;
   const currentPath = location.pathname + location.search;
 
+  /* Ícone do FAB conforme a rota atual */
+  const fabIcon = (() => {
+    const p = location.pathname;
+    if (p === '/') return <HomeIcon />;
+    if (p.startsWith('/categorias') || p.startsWith('/produtos')) return <GridIcon />;
+    if (p.startsWith('/busca')) return <SearchIcon />;
+    if (p.startsWith('/pedido') || p.startsWith('/checkout')) return <BagIcon />;
+    if (p.startsWith('/minha-conta') || p.startsWith('/entrar')) return <UserIcon />;
+    if (p.startsWith('/admin')) return <SettingsIcon />;
+    return <HomeIcon />;
+  })();
+
   const initials = (user?.displayName ?? 'U')
     .split(' ')
     .map((n) => n[0])
@@ -284,18 +299,23 @@ export function RootLayout() {
           <HomeIcon />
           <span>Início</span>
         </NavLink>
-        <button
-          type="button"
-          className={
-            menu?.key === 'categorias' || location.pathname === '/categorias' ? 'active' : ''
+        <NavLink
+          to="/categorias"
+          className={({ isActive }) =>
+            [isActive && 'active', menu?.key === 'categorias' && 'menu-open']
+              .filter(Boolean)
+              .join(' ')
           }
           aria-expanded={menu?.key === 'categorias'}
           aria-haspopup="true"
-          onClick={() => toggleMenu('categorias', categoriasRoot)}
+          onClick={(e) => {
+            e.preventDefault();
+            toggleMenu('categorias', categoriasRoot);
+          }}
         >
           <GridIcon />
           <span>Categorias</span>
-        </button>
+        </NavLink>
         <NavLink to="/busca">
           <SearchIcon />
           <span>Busca</span>
@@ -306,20 +326,23 @@ export function RootLayout() {
           {count > 0 && <span key={count} className="tab-badge">{count}</span>}
         </button>
         {isAuthenticated ? (
-          <button
-            type="button"
-            className={
-              menu?.key === 'conta' || location.pathname.startsWith('/minha-conta')
-                ? 'active'
-                : ''
+          <NavLink
+            to="/minha-conta"
+            className={({ isActive }) =>
+              [isActive && 'active', menu?.key === 'conta' && 'menu-open']
+                .filter(Boolean)
+                .join(' ')
             }
             aria-expanded={menu?.key === 'conta'}
             aria-haspopup="true"
-            onClick={() => toggleMenu('conta', contaRoot)}
+            onClick={(e) => {
+              e.preventDefault();
+              toggleMenu('conta', contaRoot);
+            }}
           >
             <UserIcon />
             <span>Conta</span>
-          </button>
+          </NavLink>
         ) : (
           <NavLink to="/entrar" end>
             <UserIcon />
@@ -327,6 +350,20 @@ export function RootLayout() {
           </NavLink>
         )}
       </nav>
+
+      {/* Ícone flutuante: aparece quando a barra se recolhe na rolagem.
+          Toque reabre o menu completo. */}
+      {scrollNavHidden && !keyboardOpen && !isCheckout && !menu && (
+        <button
+          type="button"
+          className="nav-fab"
+          onClick={() => setFabOpen((v) => !v)}
+          aria-label={fabOpen ? 'Fechar menu de navegação' : 'Abrir menu de navegação'}
+          aria-expanded={fabOpen}
+        >
+          {fabIcon}
+        </button>
+      )}
 
       {/* Submenu flutuante — mesmo estilo da barra, abre acima dela */}
       {menu && currentLevel && (
