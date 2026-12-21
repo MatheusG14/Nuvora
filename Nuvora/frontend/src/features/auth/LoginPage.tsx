@@ -1,14 +1,31 @@
-import { useEffect } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from './AuthProvider';
 import { Logo } from '../../components/ui/Logo';
 import { Skeleton } from '../../components/ui/Skeleton';
 
+type Mode = 'login' | 'signup' | 'reset';
+
 export function LoginPage() {
-  const { status, signInWithGoogle, isConfigured } = useAuth();
+  const {
+    status,
+    signInWithGoogle,
+    signInWithEmail,
+    signUpWithEmail,
+    sendPasswordReset,
+    isConfigured,
+  } = useAuth();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const redirect = params.get('redirect') || '/minha-conta';
+
+  const [mode, setMode] = useState<Mode>('login');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (status === 'authenticated') {
@@ -24,20 +41,208 @@ export function LoginPage() {
     );
   }
 
+  const switchMode = (m: Mode) => {
+    setMode(m);
+    setError('');
+    setInfo('');
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (submitting) return;
+    setError('');
+    setInfo('');
+    setSubmitting(true);
+
+    if (mode === 'reset') {
+      const res = await sendPasswordReset(email);
+      setSubmitting(false);
+      if (res.ok) {
+        setInfo('Se a conta existir, você receberá as instruções de recuperação (simulado).');
+        setMode('login');
+      } else {
+        setError(res.error ?? 'Não foi possível enviar.');
+      }
+      return;
+    }
+
+    const res =
+      mode === 'login'
+        ? await signInWithEmail(email, password)
+        : await signUpWithEmail(name, email, password);
+    setSubmitting(false);
+
+    if (!res.ok) {
+      setError(res.error ?? 'Não foi possível continuar.');
+    }
+    // sucesso → status muda para authenticated → useEffect redireciona
+  };
+
   return (
     <main id="main-content" className="login-page">
       <div className="login-card">
         <Logo size={48} />
-        <h1>Entrar na Nuvora</h1>
+        <h1>{mode === 'signup' ? 'Criar conta' : 'Entrar na Nuvora'}</h1>
         <p className="login-subtitle">
-          Acesse sua conta para finalizar compras, ver pedidos e sincronizar
-          favoritos.
+          {mode === 'signup'
+            ? 'Cadastre-se para acompanhar pedidos e favoritos.'
+            : 'Acesse sua conta para finalizar compras e ver pedidos.'}
         </p>
 
+        <div className="auth-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'login'}
+            className={mode === 'login' ? 'active' : ''}
+            onClick={() => switchMode('login')}
+          >
+            Entrar
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'signup'}
+            className={mode === 'signup' ? 'active' : ''}
+            onClick={() => switchMode('signup')}
+          >
+            Criar conta
+          </button>
+        </div>
+
+        {mode !== 'reset' && (
+          <form onSubmit={handleSubmit} noValidate className="auth-form">
+            {mode === 'signup' && (
+              <div className="form-field">
+                <label htmlFor="auth-name">Nome completo</label>
+                <input
+                  id="auth-name"
+                  type="text"
+                  autoComplete="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                />
+              </div>
+            )}
+            <div className="form-field">
+              <label htmlFor="auth-email">E-mail</label>
+              <input
+                id="auth-email"
+                type="email"
+                autoComplete="email"
+                inputMode="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+            {mode === 'login' && (
+              <div className="form-field">
+                <label htmlFor="auth-password">Senha</label>
+                <input
+                  id="auth-password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+            )}
+            {mode === 'signup' && (
+              <div className="form-field">
+                <label htmlFor="auth-password">Senha</label>
+                <input
+                  id="auth-password"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="Mínimo de 6 caracteres"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+            )}
+
+            {error && (
+              <p className="field-error" role="alert">
+                {error}
+              </p>
+            )}
+            {info && (
+              <p className="field-hint" role="status">
+                {info}
+              </p>
+            )}
+
+            <button type="submit" className="btn-primary btn-block" disabled={submitting}>
+              {submitting
+                ? 'Aguarde…'
+                : mode === 'login'
+                  ? 'Entrar'
+                  : 'Criar conta'}
+            </button>
+
+            {mode === 'login' && (
+              <button
+                type="button"
+                className="btn-link"
+                onClick={() => switchMode('reset')}
+              >
+                Esqueci minha senha
+              </button>
+            )}
+          </form>
+        )}
+
+        {mode === 'reset' && (
+          <form onSubmit={handleSubmit} noValidate className="auth-form">
+            <p className="login-subtitle">
+              Informe seu e-mail para receber o link de recuperação (simulado).
+            </p>
+            <div className="form-field">
+              <label htmlFor="auth-email">E-mail</label>
+              <input
+                id="auth-email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+            {error && (
+              <p className="field-error" role="alert">
+                {error}
+              </p>
+            )}
+            {info && (
+              <p className="field-hint" role="status">
+                {info}
+              </p>
+            )}
+            <button type="submit" className="btn-primary btn-block" disabled={submitting}>
+              {submitting ? 'Enviando…' : 'Enviar link de recuperação'}
+            </button>
+            <button
+              type="button"
+              className="btn-link"
+              onClick={() => switchMode('login')}
+            >
+              ← Voltar para o login
+            </button>
+          </form>
+        )}
+
+        <div className="auth-divider">
+          <span>ou</span>
+        </div>
+
         {!isConfigured && (
-          <p className="login-warning" role="alert">
-            Firebase não configurado. Preencha as variáveis{' '}
-            <code>VITE_FIREBASE_*</code> no arquivo <code>.env</code>.
+          <p className="login-warning" role="note">
+            Conta local de demonstração — os dados ficam apenas neste
+            navegador. Para produção, configure o Firebase.
           </p>
         )}
 
@@ -45,7 +250,6 @@ export function LoginPage() {
           type="button"
           className="btn-google"
           onClick={() => void signInWithGoogle()}
-          disabled={!isConfigured}
         >
           <GoogleLogo />
           Continuar com Google
@@ -53,8 +257,8 @@ export function LoginPage() {
 
         <p className="login-terms">
           Ao continuar, você concorda com nossos{' '}
-          <Link to="/">Termos de Uso</Link> e{' '}
-          <Link to="/">Política de Privacidade</Link>.
+          <Link to="/termos">Termos de Uso</Link> e{' '}
+          <Link to="/privacidade">Política de Privacidade</Link>.
         </p>
 
         <Link to="/" className="login-back">

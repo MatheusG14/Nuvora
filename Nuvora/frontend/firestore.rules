@@ -8,6 +8,16 @@ service cloud.firestore {
           request.resource.data.keys().hasOnly(['items', 'updatedAt', 'name', 'email', 'phone', 'cep', 'address', 'number', 'city', 'state', 'bairro'])
         );
     }
+    match /users/{uid}/orders/{orderId} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly([
+          'id', 'items', 'subtotal', 'discount', 'shipping', 'total',
+          'couponCode', 'paymentMethod', 'paymentStatus', 'status',
+          'shippingMethod', 'customer', 'address', 'createdAt',
+          'idempotencyKey', 'updatedAt'
+        ]);
+    }
     match /{document=**} {
       allow read, write: if false;
     }

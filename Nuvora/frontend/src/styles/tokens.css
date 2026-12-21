@@ -1,21 +1,63 @@
+/* ============================================================
+   Nuvora Design Tokens — fonte única de verdade
+   ============================================================ */
+
 :root {
-  /* Colors */
-  --color-background: #06070a;
-  --color-surface: #0c0e14;
-  --color-surface-elevated: #121620;
-  --color-accent: #00b4d8;
-  --color-accent-deep: #7209b7;
-  --color-text-primary: #f8f9fa;
-  --color-text-muted: #9aa0a6; /* improved contrast vs #6c757d */
+  /* ---------- Superfícies (3 níveis) ---------- */
+  --color-background: #06080d;        /* nível 0 — página */
+  --color-surface: #0d1119;           /* nível 1 — cards, header, footer */
+  --color-surface-elevated: #151b28;  /* nível 2 — hover, inputs, overlays */
+  --color-surface-overlay: rgba(6, 8, 13, 0.82);
+
+  /* ---------- Texto ---------- */
+  --color-text-primary: #f2f5fa;
+  --color-text-muted: #9aa4b5;        /* AA sobre superfícies escuras */
+  --color-text-subtle: #78828f;       /* meta/placeholder — uso restrito */
+  --color-on-accent: #03222e;         /* texto sobre fundo accent */
+
+  /* ---------- Marca ---------- */
+  --color-accent: #00c2d8;            /* teal — destaques, ícones, links */
+  --color-accent-strong: #00e5f5;     /* hover de elementos accent */
+  --color-accent-soft: rgba(0, 194, 216, 0.14); /* fundo suave de item ativo */
+  --color-accent-deep: #7209b7;       /* roxo — stop do gradiente da marca */
+  --gradient-brand: linear-gradient(135deg, #2ec4b6 0%, #00b4d8 35%, #4361ee 70%, #7209b7 100%);
+
+  /* ---------- Semânticas ---------- */
+  --color-danger: #ff5d5d;
+  --color-danger-soft: rgba(255, 93, 93, 0.12);
+  --color-warning: #f5b942;
+  --color-warning-soft: rgba(245, 185, 66, 0.12);
+  --color-success: #2fbf9b;
+  --color-success-soft: rgba(47, 191, 155, 0.12);
+  --color-info: #5b8def;
+
+  /* ---------- Bordas ---------- */
   --color-border: rgba(255, 255, 255, 0.08);
-  --color-danger: #ff4d4d;
-  --color-success: #2ec4b6;
+  --color-border-strong: rgba(255, 255, 255, 0.16);
 
-  /* Typography */
+  /* ---------- Tipografia ---------- */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Plus Jakarta Sans', var(--font-sans);
+  --font-display: 'Sora', var(--font-sans);
 
-  /* Spacing — fluid */
+  --text-xs: 0.75rem;    /* 12px */
+  --text-sm: 0.875rem;   /* 14px */
+  --text-md: 1rem;       /* 16px */
+  --text-lg: 1.125rem;   /* 18px */
+  --text-xl: 1.375rem;   /* 22px */
+  --text-2xl: 1.75rem;   /* 28px */
+  --text-3xl: 2.25rem;   /* 36px */
+  --text-4xl: 3rem;      /* 48px */
+
+  --leading-tight: 1.15;
+  --leading-snug: 1.3;
+  --leading-normal: 1.6;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ---------- Espaçamento ---------- */
   --spacing-xs: 4px;
   --spacing-sm: 8px;
   --spacing-md: 16px;
@@ -23,33 +65,68 @@
   --spacing-xl: 48px;
   --spacing-xxl: 80px;
 
-  /* Radius */
+  /* ---------- Raios ---------- */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 20px;
+  --radius-xl: 28px;
   --radius-full: 9999px;
 
-  /* Effects */
-  --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  --shadow-premium: 0 20px 40px rgba(0, 0, 0, 0.4);
+  /* ---------- Sombras ---------- */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.5);
+  --shadow-premium: var(--shadow-lg); /* alias de compatibilidade */
 
-  /* Breakpoints (reference for JS; CSS uses min-width) */
+  /* ---------- Movimento ---------- */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-smooth: all var(--duration-base) var(--ease-standard); /* alias */
+
+  /* ---------- Layout ---------- */
+  --header-height: 64px;
+  --bottom-tab-height: 64px;
+  --floating-nav-height: 64px;
+  --floating-nav-offset: 16px;
+  --content-max: 1400px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* ---------- Breakpoints (referência JS; CSS usa min-width) ---------- */
   --bp-sm: 480px;
   --bp-md: 768px;
   --bp-lg: 1024px;
   --bp-xl: 1280px;
   --bp-2xl: 1536px;
 
-  /* Layout */
-  --header-height: 64px;
-  --bottom-tab-height: 64px;
-  --content-max: 1400px;
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-top: env(safe-area-inset-top, 0px);
+  /* ---------- Z-index ---------- */
+  --z-header: 100;
+  --z-bottom-tabs: 90;
+  --z-overlay: 140;
+  --z-drawer: 150;
+  --z-modal: 200;
+  --z-toast: 300;
+  --z-splash: 400;
 }
 
+/* Movimento reduzido: desliga transições e animações globalmente */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --transition-smooth: none;
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { Product } from '../../types';
 import { formatCurrency } from '../../lib/format';
-import { HeartIcon } from '../../components/ui/Icons';
+import { HeartIcon, BagIcon } from '../../components/ui/Icons';
 import { useCart } from '../cart/CartProvider';
 import { useFavorites } from '../favorites/FavoritesProvider';
 
@@ -53,21 +53,21 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
         <div className="product-price-row">
           <div className="product-prices">
-            <span className="price-current">{formatCurrency(product.price)}</span>
+            <span className="price-current tnum">{formatCurrency(product.price)}</span>
             {product.oldPrice && (
-              <span className="price-old">{formatCurrency(product.oldPrice)}</span>
+              <span className="price-old tnum">{formatCurrency(product.oldPrice)}</span>
             )}
           </div>
-          <button
-            type="button"
-            className="btn-add-cart"
-            disabled={!product.inStock}
-            onClick={() => addItem(product, 1)}
-            aria-label={`Adicionar ${product.name} à sacola`}
-          >
-            +
-          </button>
         </div>
+        <button
+          type="button"
+          className="btn-add-cart"
+          disabled={!product.inStock}
+          onClick={() => addItem(product, 1)}
+        >
+          <BagIcon />
+          {product.inStock ? 'Adicionar à sacola' : 'Esgotado'}
+        </button>
       </div>
     </article>
   );

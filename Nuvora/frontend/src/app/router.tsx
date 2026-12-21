@@ -11,11 +11,20 @@ const HomePage = lazy(() =>
 const CatalogPage = lazy(() =>
   import('../features/catalog/CatalogPage').then((m) => ({ default: m.CatalogPage })),
 );
+const CategoriesPage = lazy(() =>
+  import('../features/catalog/CategoriesPage').then((m) => ({ default: m.CategoriesPage })),
+);
+const SearchPage = lazy(() =>
+  import('../features/catalog/SearchPage').then((m) => ({ default: m.SearchPage })),
+);
 const ProductPage = lazy(() =>
   import('../features/product/ProductPage').then((m) => ({ default: m.ProductPage })),
 );
 const CheckoutPage = lazy(() =>
   import('../features/checkout/CheckoutPage').then((m) => ({ default: m.CheckoutPage })),
+);
+const OrderPage = lazy(() =>
+  import('../features/checkout/OrderPage').then((m) => ({ default: m.OrderPage })),
 );
 const LoginPage = lazy(() =>
   import('../features/auth/LoginPage').then((m) => ({ default: m.LoginPage })),
@@ -34,6 +43,24 @@ const AccountFavorites = lazy(() =>
 );
 const AccountSettings = lazy(() =>
   import('../features/account/AccountPage').then((m) => ({ default: m.AccountSettings })),
+);
+const HelpPage = lazy(() =>
+  import('../features/info/InfoPages').then((m) => ({ default: m.HelpPage })),
+);
+const ContactPage = lazy(() =>
+  import('../features/info/InfoPages').then((m) => ({ default: m.ContactPage })),
+);
+const ReturnsPage = lazy(() =>
+  import('../features/info/InfoPages').then((m) => ({ default: m.ReturnsPage })),
+);
+const TermsPage = lazy(() =>
+  import('../features/info/InfoPages').then((m) => ({ default: m.TermsPage })),
+);
+const PrivacyPage = lazy(() =>
+  import('../features/info/InfoPages').then((m) => ({ default: m.PrivacyPage })),
+);
+const AdminPage = lazy(() =>
+  import('../features/admin/AdminPage').then((m) => ({ default: m.AdminPage })),
 );
 
 function PageFallback() {
@@ -76,6 +103,22 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: 'categorias',
+        element: (
+          <Lazy>
+            <CategoriesPage />
+          </Lazy>
+        ),
+      },
+      {
+        path: 'busca',
+        element: (
+          <Lazy>
+            <SearchPage />
+          </Lazy>
+        ),
+      },
+      {
         path: 'produto/:id',
         element: (
           <Lazy>
@@ -87,9 +130,63 @@ export const router = createBrowserRouter([
         path: 'checkout',
         element: (
           <Lazy>
-            <ProtectedRoute>
-              <CheckoutPage />
-            </ProtectedRoute>
+            <CheckoutPage />
+          </Lazy>
+        ),
+      },
+      {
+        path: 'pedido/:id',
+        element: (
+          <Lazy>
+            <OrderPage />
+          </Lazy>
+        ),
+      },
+      {
+        path: 'ajuda',
+        element: (
+          <Lazy>
+            <HelpPage />
+          </Lazy>
+        ),
+      },
+      {
+        path: 'contato',
+        element: (
+          <Lazy>
+            <ContactPage />
+          </Lazy>
+        ),
+      },
+      {
+        path: 'trocas',
+        element: (
+          <Lazy>
+            <ReturnsPage />
+          </Lazy>
+        ),
+      },
+      {
+        path: 'termos',
+        element: (
+          <Lazy>
+            <TermsPage />
+          </Lazy>
+        ),
+      },
+      {
+        path: 'privacidade',
+        element: (
+          <Lazy>
+            <PrivacyPage />
+          </Lazy>
+        ),
+      },
+      {
+        path: 'admin',
+        element: (
+          <Lazy>
+            <AdminPage />
           </Lazy>
         ),
       },

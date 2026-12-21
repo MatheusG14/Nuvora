@@ -1,13 +1,15 @@
 import { Link, useNavigate } from 'react-router-dom';
+import type { ReactNode } from 'react';
 import { PRODUCTS } from '../../data/products';
 import { ProductCard } from '../catalog/ProductCard';
+import { HeadphoneIcon, MonitorIcon, HomeIcon, WatchIcon } from '../../components/ui/Icons';
 
-const CATEGORY_CHIPS = [
-  { name: 'Áudio', icon: '🔊' },
-  { name: 'Setup', icon: '💻' },
-  { name: 'Casa', icon: '🏠' },
-  { name: 'Wearables', icon: '⌚' },
-] as const;
+const CATEGORY_CHIPS: { name: string; icon: ReactNode }[] = [
+  { name: 'Áudio', icon: <HeadphoneIcon /> },
+  { name: 'Setup', icon: <MonitorIcon /> },
+  { name: 'Casa', icon: <HomeIcon /> },
+  { name: 'Wearables', icon: <WatchIcon /> },
+];
 
 export function HomePage() {
   const navigate = useNavigate();

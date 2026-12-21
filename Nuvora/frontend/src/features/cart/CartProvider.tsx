@@ -8,12 +8,17 @@ import {
   type ReactNode,
 } from 'react';
 import type { CartItem, Product } from '../../types';
+import { applyCoupon, type CouponResult } from '../../lib/shop';
 import { useToast } from '../toast/ToastProvider';
 
 interface CartContextValue {
   items: CartItem[];
   count: number;
   total: number;
+  couponCode: string;
+  coupon: CouponResult | null;
+  applyCouponCode: (code: string) => void;
+  clearCoupon: () => void;
   isOpen: boolean;
   openCart: () => void;
   closeCart: () => void;
@@ -27,6 +32,7 @@ interface CartContextValue {
 const CartContext = createContext<CartContextValue | null>(null);
 
 const STORAGE_KEY = 'nuvora_cart';
+const COUPON_KEY = 'nuvora_coupon';
 
 function loadCart(): CartItem[] {
   try {
@@ -40,6 +46,9 @@ function loadCart(): CartItem[] {
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItemsState] = useState<CartItem[]>(loadCart);
   const [isOpen, setIsOpen] = useState(false);
+  const [couponCode, setCouponCode] = useState(
+    () => localStorage.getItem(COUPON_KEY) ?? '',
+  );
   const { showToast } = useToast();
 
   useEffect(() => {
@@ -111,11 +120,49 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [items],
   );
 
+  const coupon = useMemo(
+    () => (couponCode ? applyCoupon(couponCode, total) : null),
+    [couponCode, total],
+  );
+
+  const applyCouponCode = useCallback(
+    (code: string) => {
+      const clean = code.trim().toUpperCase();
+      if (!clean) return;
+      const result = applyCoupon(clean, total);
+      if (result.valid) {
+        setCouponCode(clean);
+        try {
+          localStorage.setItem(COUPON_KEY, clean);
+        } catch {
+          // ignore
+        }
+        showToast(result.message);
+      } else {
+        showToast(result.message, 'warning');
+      }
+    },
+    [showToast, total],
+  );
+
+  const clearCoupon = useCallback(() => {
+    setCouponCode('');
+    try {
+      localStorage.removeItem(COUPON_KEY);
+    } catch {
+      // ignore
+    }
+  }, []);
+
   const value = useMemo(
     () => ({
       items,
       count,
       total,
+      couponCode,
+      coupon,
+      applyCouponCode,
+      clearCoupon,
       isOpen,
       openCart,
       closeCart,
@@ -129,6 +176,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       items,
       count,
       total,
+      couponCode,
+      coupon,
+      applyCouponCode,
+      clearCoupon,
       isOpen,
       openCart,
       closeCart,
